@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="civicSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eaf3fc" />
+      <stop offset="60%" stop-color="#dcebfa" />
+      <stop offset="100%" stop-color="#cfe4f7" />
+    </linearGradient>
+    <linearGradient id="civicWater" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="civicConcrete" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5f9" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+    <linearGradient id="civicWall" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Crisp Sky Background -->
+  <rect width="1600" height="900" fill="url(#civicSky)" />
+
+  <!-- Soft Editorial Clouds -->
+  <path d="M190 210c0-22 20-40 45-40 7 0 14 2 20 5 11-18 31-30 54-30 35 0 64 26 67 60h11c20 0 36 14 36 33H158c0-16 14-28 32-28z" fill="#ffffff" opacity="0.88" />
+  <path d="M760 155c0-18 16-32 36-32 6 0 11 1 16 4 9-14 25-24 44-24 28 0 51 21 54 48h9c16 0 29 12 29 27H735c0-13 11-23 25-23z" fill="#ffffff" opacity="0.78" />
+
+  <!-- Distant City Buildings -->
+  <g fill="#b8cbe0" opacity="0.65">
+    <rect x="460" y="340" width="76" height="280" rx="4" />
+    <rect x="556" y="280" width="92" height="340" rx="4" />
+    <rect x="668" y="315" width="84" height="305" rx="4" />
+    <rect x="1290" y="245" width="110" height="375" rx="4" />
+    <rect x="1420" y="295" width="95" height="325" rx="4" />
+  </g>
+
+  <!-- Ground Plane -->
+  <path d="M0 640 L1600 570 L1600 900 L0 900 Z" fill="#f8fafc" />
+  <path d="M0 640 L1600 570 L1600 595 L0 665 Z" fill="#e2e8f0" />
+
+  <!-- Stormwater Box Culvert & Civic Bridge Structure -->
+  <g stroke="#334155" stroke-width="3" stroke-linejoin="round">
+    <!-- Top Roadway Deck -->
+    <polygon points="320,540 1520,450 1520,505 320,595" fill="url(#civicConcrete)" />
+    <!-- Guardrail -->
+    <line x1="340" y1="510" x2="1500" y2="424" stroke="#64748b" stroke-width="4" />
+    <line x1="340" y1="525" x2="1500" y2="438" stroke="#94a3b8" stroke-width="3" />
+
+    <!-- Bridge Face & Culvert Bays -->
+    <polygon points="340,595 1480,508 1480,680 340,765" fill="url(#civicWall)" />
+    <!-- Culvert Opening 1 -->
+    <path d="M460 755 L460 645 A65 55 0 0 1 590 636 L590 745 Z" fill="#1e3a8a" />
+    <!-- Culvert Opening 2 -->
+    <path d="M680 738 L680 628 A70 55 0 0 1 820 618 L820 728 Z" fill="#1e3a8a" />
+    <!-- Culvert Opening 3 -->
+    <path d="M910 720 L910 610 A70 55 0 0 1 1050 600 L1050 710 Z" fill="#1e3a8a" />
+
+    <!-- Clean Flowing Drainage Canal -->
+    <polygon points="360,762 1480,676 1600,820 260,900" fill="url(#civicWater)" stroke="none" />
+    <path d="M520 795 Q760 770 1000 755" stroke="#bae6fd" stroke-width="6" fill="none" stroke-linecap="round" />
+    <path d="M680 845 Q980 815 1280 795" stroke="#e0f2fe" stroke-width="5" fill="none" stroke-linecap="round" />
+
+    <!-- Concrete Inspection Walkway on Right -->
+    <polygon points="1080,685 1560,645 1600,825 1020,865" fill="#e2e8f0" />
+  </g>
+
+  <!-- Crisp Flat Civil Engineers Inspecting Site (Right Side) -->
+  <g transform="translate(1155, 435)" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Ground shadow -->
+    <ellipse cx="95" cy="362" rx="90" ry="13" fill="#0f172a" opacity="0.14" stroke="none" />
+    <!-- Trousers -->
+    <path d="M62 215 L55 352 L82 352 L92 240 L105 352 L132 352 L124 215 Z" fill="#1e293b" />
+    <!-- Shirt & Royal Blue Reflective Vest -->
+    <path d="M48 112 Q93 98 138 112 L145 220 L41 220 Z" fill="#dbeafe" />
+    <path d="M54 108 L80 108 L80 220 L42 220 Z" fill="#2563eb" />
+    <path d="M106 108 L132 108 L144 220 L106 220 Z" fill="#2563eb" />
+    <!-- Reflective silver bands -->
+    <rect x="44" y="156" width="36" height="12" fill="#e2e8f0" stroke="none" />
+    <rect x="106" y="156" width="36" height="12" fill="#e2e8f0" stroke="none" />
+    <!-- Tablet held in hand -->
+    <rect x="52" y="160" width="76" height="54" rx="6" transform="rotate(-10 90 185)" fill="#475569" />
+    <rect x="58" y="166" width="64" height="42" rx="3" transform="rotate(-10 90 185)" fill="#93c5fd" stroke="none" />
+    <!-- Head & Hard Hat -->
+    <circle cx="93" cy="64" r="30" fill="#d99b72" />
+    <path d="M58 58 C58 24 128 24 128 58 Z" fill="#ffffff" />
+    <rect x="50" y="53" width="86" height="11" rx="5" fill="#f8fafc" />
+    <rect x="85" y="21" width="16" height="22" rx="4" fill="#e2e8f0" />
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="qSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f7ff" />
+      <stop offset="60%" stop-color="#e1effc" />
+      <stop offset="100%" stop-color="#d2e6f9" />
+    </linearGradient>
+    <linearGradient id="qDeck" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#qSky)" />
+
+  <!-- Subtle distant skyline on right -->
+  <g fill="#bfd1e5" opacity="0.55">
+    <rect x="860" y="320" width="84" height="310" rx="5" />
+    <rect x="965" y="255" width="98" height="375" rx="5" />
+    <rect x="1085" y="295" width="86" height="335" rx="5" />
+    <rect x="1320" y="240" width="110" height="390" rx="5" />
+  </g>
+
+  <!-- Ground & Site Slab -->
+  <path d="M0 650 L1600 600 L1600 900 L0 900 Z" fill="#f8fafc" />
+  <polygon points="560,645 1560,590 1600,820 480,880" fill="url(#qDeck)" />
+
+  <!-- Steel Reinforcement Rebar Cage & Precast Pier Blocks -->
+  <g stroke="#334155" stroke-width="3" stroke-linejoin="round">
+    <rect x="680" y="520" width="180" height="125" rx="8" fill="#cbd5e1" />
+    <rect x="705" y="450" width="130" height="70" rx="6" fill="#e2e8f0" />
+    <line x1="720" y1="450" x2="720" y2="395" stroke="#2563eb" stroke-width="5" />
+    <line x1="755" y1="450" x2="755" y2="395" stroke="#2563eb" stroke-width="5" />
+    <line x1="790" y1="450" x2="790" y2="395" stroke="#2563eb" stroke-width="5" />
+    <line x1="820" y1="450" x2="820" y2="395" stroke="#2563eb" stroke-width="5" />
+    <line x1="712" y1="418" x2="828" y2="418" stroke="#64748b" stroke-width="3.5" />
+  </g>
+
+  <!-- Concrete Mixer Truck on far right background -->
+  <g transform="translate(1230, 480)" stroke="#334155" stroke-width="3" stroke-linejoin="round">
+    <rect x="0" y="75" width="210" height="36" rx="8" fill="#94a3b8" />
+    <path d="M140 28 L205 28 L225 75 L140 75 Z" fill="#2563eb" />
+    <rect x="158" y="38" width="42" height="24" rx="4" fill="#dbeafe" />
+    <ellipse cx="82" cy="48" rx="66" ry="38" transform="rotate(-12 82 48)" fill="#f8fafc" />
+    <path d="M55 18 L112 72" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" />
+    <circle cx="42" cy="116" r="20" fill="#1e293b" />
+    <circle cx="176" cy="116" r="20" fill="#1e293b" />
+  </g>
+
+  <!-- Quality Inspection Engineer -->
+  <g transform="translate(970, 410)" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="80" cy="365" rx="75" ry="12" fill="#0f172a" opacity="0.14" stroke="none" />
+    <path d="M50 220 L44 356 L70 356 L80 245 L92 356 L118 356 L110 220 Z" fill="#1e293b" />
+    <path d="M36 114 Q80 100 124 114 L130 224 L30 224 Z" fill="#dbeafe" />
+    <path d="M42 110 L68 110 L68 224 L32 224 Z" fill="#2563eb" />
+    <path d="M92 110 L118 110 L128 224 L92 224 Z" fill="#2563eb" />
+    <rect x="33" y="158" width="35" height="12" fill="#e2e8f0" stroke="none" />
+    <rect x="92" y="158" width="35" height="12" fill="#e2e8f0" stroke="none" />
+    <!-- Clipboard Checklist -->
+    <rect x="44" y="158" width="68" height="84" rx="8" fill="#ffffff" stroke="#334155" stroke-width="3" />
+    <rect x="64" y="150" width="28" height="12" rx="4" fill="#2563eb" stroke="none" />
+    <line x1="56" y1="184" x2="98" y2="184" stroke="#94a3b8" stroke-width="3.5" />
+    <line x1="56" y1="202" x2="98" y2="202" stroke="#94a3b8" stroke-width="3.5" />
+    <line x1="56" y1="220" x2="86" y2="220" stroke="#10b981" stroke-width="4" />
+    <!-- Head & Hard Hat -->
+    <circle cx="80" cy="66" r="29" fill="#d99b72" />
+    <path d="M46 60 C46 26 114 26 114 60 Z" fill="#ffffff" />
+    <rect x="38" y="55" width="84" height="11" rx="5" fill="#f8fafc" />
+    <rect x="72" y="24" width="16" height="22" rx="4" fill="#e2e8f0" />
+  </g>
+</svg>
