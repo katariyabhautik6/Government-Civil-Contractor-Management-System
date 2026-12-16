@@ -12,6 +12,8 @@ import {
 import { getVisibleEmd, getVisibleTenders } from '../../app/permissions.js'
 import DashboardCard from '../../components/cards/DashboardCard.jsx'
 import AssignedChecklistTasksCard from '../../components/checklists/AssignedChecklistTasksCard.jsx'
+import ChartCard from '../../components/charts/ChartCard.jsx'
+import RadialProgressGauge from '../../components/charts/RadialProgressGauge.jsx'
 import AnimatedNumber from '../../components/common/AnimatedNumber.jsx'
 import EmptyState from '../../components/common/EmptyState.jsx'
 import RevealOnScroll from '../../components/common/RevealOnScroll.jsx'
@@ -64,6 +66,31 @@ export default function TenderDashboard() {
 
   const stats = getTenderStats(myTenders)
   const pendingEmd = getTotalEmdPending(myEmd)
+
+  const decidedCount = stats.won + stats.lost
+  const winRatePct = decidedCount > 0 ? Math.round((stats.won / decidedCount) * 100) : 0
+  const stageCounts = [
+    {
+      label: 'Not Started',
+      count: myTenders.filter((t) => t.bidStage === 'Not Started').length,
+      tone: 'bg-slate-500',
+    },
+    {
+      label: 'Submitted',
+      count: myTenders.filter((t) => t.bidStage === 'Submitted').length,
+      tone: 'bg-blue-600',
+    },
+    {
+      label: 'Technical Open',
+      count: myTenders.filter((t) => t.bidStage === 'Technical Bid Open').length,
+      tone: 'bg-indigo-600',
+    },
+    {
+      label: 'Financial Open',
+      count: myTenders.filter((t) => t.bidStage === 'Financial Bid Open').length,
+      tone: 'bg-emerald-600',
+    },
+  ]
 
   const recentAssigned = [...myTenders]
     .sort((a, b) =>
@@ -201,6 +228,60 @@ export default function TenderDashboard() {
             tone="red"
             footer="Linked to EMD Recovery"
           />
+        </RevealOnScroll>
+      </div>
+
+      {/* Pipeline & Win Conversion Intelligence */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <RevealOnScroll delay={50} className="lg:col-span-8">
+          <ChartCard
+            title="My Bid Stage Pipeline"
+            subtitle={`Total Assigned Value: ${formatCurrencyCompactINR(stats.totalValue)} • Total Expenses: ${formatCurrencyINR(stats.totalExpenses)}`}
+            className="h-full"
+          >
+            <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
+              {stageCounts.map((s) => {
+                const pct = myTenders.length ? Math.round((s.count / myTenders.length) * 100) : 0
+                return (
+                  <div
+                    key={s.label}
+                    className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/40"
+                  >
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                      {s.label}
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-slate-900 dark:text-slate-100">
+                      {s.count}
+                    </p>
+                    <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${s.tone}`}
+                        style={{ width: `${Math.max(s.count > 0 ? 12 : 0, pct)}%` }}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </ChartCard>
+        </RevealOnScroll>
+
+        <RevealOnScroll delay={90} className="lg:col-span-4">
+          <ChartCard
+            title="Bid Win Rate"
+            subtitle={`${stats.won} Won vs ${stats.lost} Lost`}
+            className="h-full flex flex-col justify-center"
+          >
+            <RadialProgressGauge
+              value={winRatePct}
+              label="Award Conversion"
+              sublabel={decidedCount > 0 ? `${decidedCount} decided bids` : 'No closed bids yet'}
+              tone={winRatePct >= 50 ? 'green' : 'orange'}
+              size={96}
+              strokeWidth={9}
+              className="w-full"
+            />
+          </ChartCard>
         </RevealOnScroll>
       </div>
 

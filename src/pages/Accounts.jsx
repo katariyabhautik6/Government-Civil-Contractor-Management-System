@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
   CheckCircle2,
@@ -62,6 +62,17 @@ export default function Accounts() {
   const [editingBill, setEditingBill] = useState(null)
   const [paymentBill, setPaymentBill] = useState(null)
   const [banner, setBanner] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setEditingBill(null)
+      setBillModalOpen(true)
+      const next = new URLSearchParams(searchParams)
+      next.delete('new')
+      setSearchParams(next, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   const summary = useMemo(
     () => getBillingSummary(bills, payments),

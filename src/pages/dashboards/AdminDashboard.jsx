@@ -1,15 +1,21 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
+  Activity,
   AlertTriangle,
   ArrowRight,
   BarChart3,
+  BellRing,
   Building2,
   CalendarCheck2,
+  CheckCircle2,
+  Clock,
   FileSpreadsheet,
   FolderCheck,
   IndianRupee,
+  Plus,
   Receipt,
+  ShieldCheck,
   TrendingUp,
 } from 'lucide-react'
 import DashboardCard from '../../components/cards/DashboardCard.jsx'
@@ -17,6 +23,7 @@ import CategoryDonutChart from '../../components/charts/CategoryDonutChart.jsx'
 import ChartCard from '../../components/charts/ChartCard.jsx'
 import MonthlyBillingBarChart from '../../components/charts/MonthlyBillingBarChart.jsx'
 import ProgressBar from '../../components/charts/ProgressBar.jsx'
+import RadialProgressGauge from '../../components/charts/RadialProgressGauge.jsx'
 import AnimatedNumber from '../../components/common/AnimatedNumber.jsx'
 import RevealOnScroll from '../../components/common/RevealOnScroll.jsx'
 import StatusBadge from '../../components/common/StatusBadge.jsx'
@@ -42,6 +49,7 @@ import { cn } from '../../utils/cn.js'
 import {
   formatCurrencyCompactINR,
   formatDateShort,
+  formatDateTimeIN,
 } from '../../utils/formatters.js'
 
 const OFFICE_TABS = [
@@ -63,6 +71,8 @@ export default function AdminDashboard() {
     closures,
     attendance,
     employees,
+    notifications,
+    activityLogs,
     getUserNameById,
   } = useData()
 
@@ -181,6 +191,125 @@ export default function AdminDashboard() {
     })
   }, [filteredProjects])
 
+  const portfolioHealth = useMemo(() => {
+    const onTrackPct = filteredProjects.length
+      ? Math.round(((filteredProjects.length - delayed.count) / filteredProjects.length) * 100)
+      : 100
+    const collectionPct =
+      billingSummary.totalBilled > 0
+        ? Math.min(100, Math.round((billingSummary.totalCollected / billingSummary.totalBilled) * 100))
+        : 100
+    const checklistReadyPct =
+      checklistSummary.totalItemsCount > 0
+        ? Math.round(
+            ((checklistSummary.totalItemsCount - checklistSummary.pendingItemsCount) /
+              checklistSummary.totalItemsCount) *
+              100
+          )
+        : 100
+    const decided = tenderStats.won + tenderStats.lost
+    const winRatePct = decided > 0 ? Math.round((tenderStats.won / decided) * 100) : 0
+    const score = Math.min(
+      100,
+      Math.max(
+        0,
+        Math.round(
+          onTrackPct * 0.35 +
+            collectionPct * 0.35 +
+            checklistReadyPct * 0.2 +
+            (decided > 0 ? winRatePct : 75) * 0.1
+        )
+      )
+    )
+    return {
+      score,
+      onTrackPct,
+      collectionPct,
+      checklistReadyPct,
+      winRatePct,
+      decided,
+    }
+  }, [filteredProjects.length, delayed.count, billingSummary, checklistSummary, tenderStats])
+
+  const tenderPipeline = useMemo(() => {
+    const maxCount = Math.max(
+      1,
+      tenderStats.notStarted,
+      tenderStats.submitted,
+      filteredTenders.filter((t) => t.bidStage === 'Technical Bid Open').length,
+      filteredTenders.filter((t) => t.bidStage === 'Financial Bid Open').length,
+      tenderStats.won,
+      tenderStats.lost
+    )
+    return [
+      {
+        id: 'not_started',
+        label: 'Not Started',
+        count: tenderStats.notStarted,
+        tone: 'bg-slate-500',
+        pct: Math.round((tenderStats.notStarted / maxCount) * 100),
+      },
+      {
+        id: 'submitted',
+        label: 'Submitted',
+        count: filteredTenders.filter((t) => t.bidStage === 'Submitted' && t.outcome === 'In Process').length,
+        tone: 'bg-blue-500',
+        pct: Math.round(
+          (filteredTenders.filter((t) => t.bidStage === 'Submitted' && t.outcome === 'In Process').length / maxCount) *
+            100
+        ),
+      },
+      {
+        id: 'tech',
+        label: 'Technical Open',
+        count: filteredTenders.filter((t) => t.bidStage === 'Technical Bid Open' && t.outcome === 'In Process').length,
+        tone: 'bg-indigo-500',
+        pct: Math.round(
+          (filteredTenders.filter((t) => t.bidStage === 'Technical Bid Open' && t.outcome === 'In Process').length /
+            maxCount) *
+            100
+        ),
+      },
+      {
+        id: 'fin',
+        label: 'Financial Open',
+        count: filteredTenders.filter((t) => t.bidStage === 'Financial Bid Open' && t.outcome === 'In Process').length,
+        tone: 'bg-amber-500',
+        pct: Math.round(
+          (filteredTenders.filter((t) => t.bidStage === 'Financial Bid Open' && t.outcome === 'In Process').length /
+            maxCount) *
+            100
+        ),
+      },
+      {
+        id: 'won',
+        label: 'Won',
+        count: tenderStats.won,
+        tone: 'bg-emerald-500',
+        pct: Math.round((tenderStats.won / maxCount) * 100),
+      },
+      {
+        id: 'lost',
+        label: 'Lost',
+        count: tenderStats.lost,
+        tone: 'bg-red-500',
+        pct: Math.round((tenderStats.lost / maxCount) * 100),
+      },
+    ]
+  }, [filteredTenders, tenderStats])
+
+  const topPriorityAlerts = useMemo(() => {
+    const scoreSeverity = (sev) => (sev === 'red' ? 0 : sev === 'orange' ? 1 : 2)
+    return [...(notifications || [])]
+      .sort((a, b) => scoreSeverity(a.severity) - scoreSeverity(b.severity))
+      .slice(0, 5)
+  }, [notifications])
+
+  const recentActivity = useMemo(
+    () => (activityLogs || []).slice(0, 5),
+    [activityLogs]
+  )
+
   const delayedColumns = [
     {
       key: 'name',
@@ -232,33 +361,67 @@ export default function AdminDashboard() {
         />
       </RevealOnScroll>
 
-      {/* 1. Office Filter Strip */}
+      {/* 1. Office Filter Strip + 1-Tap Quick Actions Command Bar */}
       <RevealOnScroll>
-        <div
-          role="tablist"
-          aria-label="Filter dashboard by office"
-          className="grid grid-cols-3 sm:inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
-        >
-          {OFFICE_TABS.map((tab) => {
-            const active = officeFilter === tab.id
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setOfficeFilter(tab.id)}
-                className={cn(
-                  'rounded-lg px-3 sm:px-4 min-h-9 text-xs font-semibold transition-all cursor-pointer text-center',
-                  active
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                )}
-              >
-                {tab.label}
-              </button>
-            )
-          })}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Filter dashboard by office"
+            className="grid grid-cols-3 sm:inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
+          >
+            {OFFICE_TABS.map((tab) => {
+              const active = officeFilter === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setOfficeFilter(tab.id)}
+                  className={cn(
+                    'rounded-lg px-3 sm:px-4 min-h-9 text-xs font-semibold transition-all cursor-pointer text-center',
+                    active
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  )}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* 1-Tap Command Actions */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/tenders?new=1"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 min-h-9 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add Tender</span>
+            </Link>
+            <Link
+              to="/projects?new=1"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 min-h-9 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:bg-blue-50/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+              <span>Work Order</span>
+            </Link>
+            <Link
+              to="/accounts?new=1"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 min-h-9 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>Add Bill</span>
+            </Link>
+            <Link
+              to="/emd"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3 min-h-9 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-500/10 dark:text-amber-300 transition-colors"
+            >
+              <IndianRupee className="h-3.5 w-3.5" />
+              <span>Pending EMD</span>
+            </Link>
+          </div>
         </div>
       </RevealOnScroll>
 
@@ -334,9 +497,9 @@ export default function AdminDashboard() {
         className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white p-1 md:hidden dark:border-slate-800 dark:bg-slate-900"
       >
         {[
-          { id: 'overview', label: 'Charts' },
+          { id: 'overview', label: 'Charts & Health' },
           { id: 'sites', label: `Sites (${topSites.length})` },
-          { id: 'ops', label: 'Staff & Closure' },
+          { id: 'ops', label: `Alerts (${topPriorityAlerts.length})` },
         ].map((sec) => {
           const active = mobileSection === sec.id
           return (
@@ -376,14 +539,70 @@ export default function AdminDashboard() {
 
         <RevealOnScroll
           delay={100}
-          className={cn('lg:col-span-5', mobileSection === 'ops' ? 'block' : 'hidden md:block')}
+          className={cn('lg:col-span-5', mobileSection === 'overview' ? 'block' : 'hidden md:block')}
         >
           <ChartCard
-            title="Company Progress Overview"
-            subtitle="Physical vs Financial completion"
+            title="Portfolio Health Index"
+            subtitle="Live composite score across schedule, collection & award readiness"
+            rightSlot={
+              <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            }
             className="h-full"
           >
-            <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <RadialProgressGauge
+                value={portfolioHealth.score}
+                label="Health Score"
+                sublabel={
+                  portfolioHealth.score >= 75
+                    ? 'Healthy Portfolio'
+                    : portfolioHealth.score >= 50
+                      ? 'Needs Attention'
+                      : 'Critical Review'
+                }
+                tone={
+                  portfolioHealth.score >= 75
+                    ? 'green'
+                    : portfolioHealth.score >= 50
+                      ? 'orange'
+                      : 'red'
+                }
+                size={104}
+                strokeWidth={10}
+                className="shrink-0 w-full sm:w-auto"
+              />
+
+              <div className="w-full flex-1 space-y-2.5 text-xs">
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-800/40">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">On Track</p>
+                    <p className="mt-0.5 text-sm font-bold text-slate-900 dark:text-slate-100">
+                      {portfolioHealth.onTrackPct}%
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-800/40">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Collected</p>
+                    <p className="mt-0.5 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                      {portfolioHealth.collectionPct}%
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-800/40">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Checklist</p>
+                    <p className="mt-0.5 text-sm font-bold text-amber-600 dark:text-amber-400">
+                      {portfolioHealth.checklistReadyPct}%
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-800/40">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Win Rate</p>
+                    <p className="mt-0.5 text-sm font-bold text-blue-600 dark:text-blue-400">
+                      {portfolioHealth.decided > 0 ? `${portfolioHealth.winRatePct}%` : '—'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
               <ProgressBar
                 label="Average Physical Progress"
                 value={avgPhysical}
@@ -396,30 +615,30 @@ export default function AdminDashboard() {
               />
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <div className="mt-4 grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
               <Link
                 to="/checklists"
-                className="group rounded-xl bg-slate-50 p-3 transition-colors hover:bg-amber-50/70 dark:bg-slate-800/60 dark:hover:bg-slate-800"
+                className="group rounded-xl bg-slate-50 p-2.5 transition-colors hover:bg-amber-50/70 dark:bg-slate-800/60 dark:hover:bg-slate-800"
               >
                 <div className="flex items-center justify-between gap-1 text-slate-500 dark:text-slate-400">
                   <span>Award Checklist</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </div>
-                <p className="mt-1 text-sm sm:text-base font-bold text-amber-600 dark:text-amber-400">
+                <p className="mt-0.5 text-sm font-bold text-amber-600 dark:text-amber-400">
                   {checklistSummary.pendingItemsCount} pending
                 </p>
               </Link>
 
               <Link
                 to="/reports"
-                className="group rounded-xl bg-slate-50 p-3 transition-colors hover:bg-blue-50/70 dark:bg-slate-800/60 dark:hover:bg-slate-800"
+                className="group rounded-xl bg-slate-50 p-2.5 transition-colors hover:bg-blue-50/70 dark:bg-slate-800/60 dark:hover:bg-slate-800"
               >
                 <div className="flex items-center justify-between gap-1 text-slate-500 dark:text-slate-400">
-                  <span>Full Reports</span>
+                  <span>Full Analytics</span>
                   <BarChart3 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                 </div>
-                <p className="mt-1 text-sm sm:text-base font-bold text-blue-600 dark:text-blue-400">
-                  View analytics
+                <p className="mt-0.5 text-sm font-bold text-blue-600 dark:text-blue-400">
+                  Open Reports
                 </p>
               </Link>
             </div>
@@ -427,7 +646,158 @@ export default function AdminDashboard() {
         </RevealOnScroll>
       </div>
 
-      {/* 4. Delayed & At-Risk Sites */}
+      {/* 4. Tender Pipeline Funnel & Deadline Radar */}
+      <RevealOnScroll
+        delay={50}
+        className={cn(mobileSection === 'overview' ? 'block' : 'hidden md:block')}
+      >
+        <ChartCard
+          title="Tender Pipeline Funnel"
+          subtitle={`Total bid value: ${formatCurrencyCompactINR(tenderStats.totalValue)} • ${tenderStats.upcomingDeadlines} deadlines within 14 days`}
+          rightSlot={
+            <Link
+              to="/tenders"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+            >
+              <span>Manage Tenders</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          }
+        >
+          <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+            {tenderPipeline.map((stage) => (
+              <Link
+                key={stage.id}
+                to="/tenders"
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition-all hover:border-blue-300 hover:bg-blue-50/40 dark:border-slate-800 dark:bg-slate-800/40"
+              >
+                <div className="flex items-center justify-between gap-1 text-xs">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300 truncate">
+                    {stage.label}
+                  </span>
+                  <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {stage.count}
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div
+                    className={cn('h-full rounded-full transition-all duration-500', stage.tone)}
+                    style={{ width: `${Math.max(stage.count > 0 ? 12 : 0, stage.pct)}%` }}
+                  />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </ChartCard>
+      </RevealOnScroll>
+
+      {/* 5. Priority Action Alerts + Recent Activity Feed */}
+      <div
+        className={cn(
+          'gap-4 lg:grid-cols-12',
+          mobileSection === 'ops' ? 'grid' : 'hidden md:grid'
+        )}
+      >
+        <RevealOnScroll delay={40} className="lg:col-span-7">
+          <ChartCard
+            title="Critical Action Alerts"
+            subtitle="Live operational blockers with responsible owners"
+            rightSlot={
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-300">
+                <BellRing className="h-3 w-3" />
+                {notifications.length} Total
+              </span>
+            }
+            className="h-full"
+          >
+            {topPriorityAlerts.length === 0 ? (
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs font-medium text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-500/10 dark:text-emerald-300">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>All clear — no critical blockers across projects, tenders, or bills.</span>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {topPriorityAlerts.map((alert) => (
+                  <button
+                    key={alert.id}
+                    type="button"
+                    onClick={() => navigate(alert.relatedRoute || '/')}
+                    className="w-full text-left rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition-all hover:border-blue-300 hover:bg-blue-50/40 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-700 cursor-pointer"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={cn(
+                            'h-2 w-2 rounded-full shrink-0',
+                            alert.severity === 'red'
+                              ? 'bg-red-500'
+                              : alert.severity === 'orange'
+                                ? 'bg-amber-500'
+                                : 'bg-blue-500'
+                          )}
+                        />
+                        <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                          {alert.title}
+                        </p>
+                      </div>
+                      <StatusBadge
+                        label={alert.assignedUserName || 'Team'}
+                        tone={alert.severity === 'red' ? 'red' : 'orange'}
+                        size="xs"
+                      />
+                    </div>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
+                      {alert.description}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            )}
+          </ChartCard>
+        </RevealOnScroll>
+
+        <RevealOnScroll delay={80} className="lg:col-span-5">
+          <ChartCard
+            title="Live Activity Stream"
+            subtitle="Recent updates across tenders, sites & accounts"
+            rightSlot={<Activity className="h-4 w-4 text-blue-600 dark:text-blue-400" />}
+            className="h-full"
+          >
+            {recentActivity.length === 0 ? (
+              <p className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                No recent activity logs recorded yet.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {recentActivity.map((act) => (
+                  <div
+                    key={act.id}
+                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/40"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-semibold text-slate-900 dark:text-slate-100">
+                        {act.action}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
+                        <Clock className="h-3 w-3" />
+                        {formatDateTimeIN(act.timestamp)}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-slate-600 dark:text-slate-300 line-clamp-1">
+                      {act.description}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
+                      By {act.userName} • {act.relatedRecord}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </ChartCard>
+        </RevealOnScroll>
+      </div>
+
+      {/* 6. Delayed & At-Risk Sites */}
       {delayed.count > 0 && (
         <RevealOnScroll delay={60} className={cn(mobileSection === 'sites' ? 'block' : 'hidden md:block')}>
           <div className="space-y-3">

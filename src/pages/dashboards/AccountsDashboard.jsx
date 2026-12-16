@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   FolderCheck,
   IndianRupee,
+  Plus,
   Receipt,
   TrendingUp,
 } from 'lucide-react'
@@ -12,6 +13,7 @@ import DashboardCard from '../../components/cards/DashboardCard.jsx'
 import AssignedChecklistTasksCard from '../../components/checklists/AssignedChecklistTasksCard.jsx'
 import ChartCard from '../../components/charts/ChartCard.jsx'
 import MonthlyBillingBarChart from '../../components/charts/MonthlyBillingBarChart.jsx'
+import RadialProgressGauge from '../../components/charts/RadialProgressGauge.jsx'
 import AnimatedNumber from '../../components/common/AnimatedNumber.jsx'
 import EmptyState from '../../components/common/EmptyState.jsx'
 import RevealOnScroll from '../../components/common/RevealOnScroll.jsx'
@@ -239,18 +241,54 @@ export default function AccountsDashboard() {
         </RevealOnScroll>
       </div>
 
-      {/* Single Clean Graph */}
-      <RevealOnScroll delay={60}>
-        <ChartCard
-          title="Monthly Billing vs Collection"
-          subtitle="Tap or hover any month to inspect billed vs received amounts"
-          rightSlot={
-            <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-          }
-        >
-          <MonthlyBillingBarChart data={monthlySeries} />
-        </ChartCard>
-      </RevealOnScroll>
+      {/* Collection Health Gauge + Monthly Billing Graph */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <RevealOnScroll delay={60} className="lg:col-span-8">
+          <ChartCard
+            title="Monthly Billing vs Collection"
+            subtitle="Tap or hover any month to inspect billed vs received amounts"
+            rightSlot={
+              <Link
+                to="/accounts?new=1"
+                className="inline-flex items-center gap-1 rounded-xl bg-blue-600 px-3 min-h-8 text-xs font-semibold text-white hover:bg-blue-700"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add Bill</span>
+              </Link>
+            }
+            className="h-full"
+          >
+            <MonthlyBillingBarChart data={monthlySeries} />
+          </ChartCard>
+        </RevealOnScroll>
+
+        <RevealOnScroll delay={100} className="lg:col-span-4">
+          <ChartCard
+            title="Collection Efficiency"
+            subtitle="Collected vs Total Billed"
+            rightSlot={<TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+            className="h-full"
+          >
+            <RadialProgressGauge
+              value={
+                summary.totalBilled > 0
+                  ? Math.round((summary.totalCollected / summary.totalBilled) * 100)
+                  : 0
+              }
+              label="Recovery Ratio"
+              sublabel={`${formatCurrencyCompactINR(summary.totalCollected)} of ${formatCurrencyCompactINR(summary.totalBilled)}`}
+              tone={
+                summary.totalBilled > 0 && summary.totalCollected / summary.totalBilled >= 0.7
+                  ? 'green'
+                  : 'orange'
+              }
+              size={104}
+              strokeWidth={10}
+              className="w-full"
+            />
+          </ChartCard>
+        </RevealOnScroll>
+      </div>
 
       {/* Bills Register Preview */}
       <RevealOnScroll delay={80}>

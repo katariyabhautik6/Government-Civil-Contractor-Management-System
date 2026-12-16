@@ -149,7 +149,7 @@ export default function Login() {
   }
 
   return (
-    <div className="relative min-h-dvh overflow-x-hidden bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col justify-between px-3.5 py-5 sm:px-6 sm:py-8">
+    <div className="relative min-h-dvh overflow-x-hidden bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col justify-center px-3.5 py-6 sm:px-6 sm:py-10">
       {/* Layered Blueprint Canvas & Ambient Lighting */}
       <div
         aria-hidden="true"
@@ -164,30 +164,8 @@ export default function Login() {
         className="pointer-events-none absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-amber-400/15 blur-3xl dark:bg-amber-500/10"
       />
 
-      {/* Top Minimal Brand Strip */}
-      <header className="relative z-10 mx-auto flex w-full max-w-4xl items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-slate-900 via-blue-700 to-indigo-700 text-white shadow-md shadow-blue-700/25 ring-1 ring-white/20">
-            <HardHat className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-              ContractorPro
-            </p>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Civil Contractor ERP
-            </p>
-          </div>
-        </div>
-
-        <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/85 px-3 py-1 text-[11px] font-semibold text-slate-600 shadow-2xs backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          Mumbai &amp; Gujarat Divisions
-        </span>
-      </header>
-
       {/* Elevated Architectural Split Card */}
-      <main className="relative z-10 mx-auto my-auto w-full max-w-4xl py-5">
+      <main className="relative z-10 mx-auto w-full max-w-4xl">
         <div className="rounded-3xl border border-slate-200/90 bg-white/95 backdrop-blur-md shadow-2xl shadow-slate-300/50 dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-black/60 grid md:grid-cols-12">
           {/* Left Classy Dark Architectural Showcase Box */}
           <div className="hidden md:flex md:col-span-5 flex-col items-center justify-center bg-gradient-to-br from-[#081226] via-[#0e2144] to-[#060d1c] text-white p-7 relative overflow-hidden md:rounded-l-3xl dark:border-r dark:border-slate-800">
@@ -230,16 +208,6 @@ export default function Login() {
                   alt={activeShowcase.showcaseAlt}
                   className="h-full w-full object-cover object-[82%_center] transition-all duration-500"
                 />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent"
-                />
-                <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-xl border border-white/15 bg-slate-950/65 px-2.5 py-1.5 backdrop-blur-md">
-                  <span className="h-2 w-2 rounded-full bg-amber-400 shrink-0" />
-                  <p className="text-[11px] font-medium text-slate-100 truncate">
-                    {activeShowcase.showcaseCaption}
-                  </p>
-                </div>
               </div>
             </div>
 
@@ -272,7 +240,7 @@ export default function Login() {
                     ContractorPro
                   </p>
                   <p className="text-[11px] text-slate-300 truncate">
-                    {activeShowcase.showcaseCaption}
+                    Civil Infrastructure Management
                   </p>
                 </div>
               </div>
@@ -440,10 +408,6 @@ export default function Login() {
           </div>
         </div>
       </main>
-
-      <footer className="relative z-10 mx-auto w-full max-w-4xl text-center text-[11px] font-medium text-slate-500 dark:text-slate-500">
-        ContractorPro • Civil Contracting &amp; Infrastructure Management
-      </footer>
     </div>
   )
 }

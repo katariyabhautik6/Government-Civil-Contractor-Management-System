@@ -99,12 +99,20 @@ export default function Projects() {
 
   useEffect(() => {
     const fromTender = searchParams.get('fromTender')
+    const isNew = searchParams.get('new') === '1'
     if (fromTender && canCreate) {
       setPreselectedTenderId(fromTender)
       setEditingProject(null)
       setFormOpen(true)
+    } else if (isNew && canCreate) {
+      setPreselectedTenderId('')
+      setEditingProject(null)
+      setFormOpen(true)
+      const next = new URLSearchParams(searchParams)
+      next.delete('new')
+      setSearchParams(next, { replace: true })
     }
-  }, [searchParams, canCreate])
+  }, [searchParams, canCreate, setSearchParams])
 
   const stats = useMemo(
     () => getProjectDashboardStats(visibleProjects),

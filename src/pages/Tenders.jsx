@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   CalendarClock,
   CheckCircle2,
@@ -81,6 +81,17 @@ export default function Tenders() {
   const [detailTenderId, setDetailTenderId] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [banner, setBanner] = useState(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  useEffect(() => {
+    if (searchParams.get('new') === '1' && canCreate) {
+      setEditingTender(null)
+      setFormOpen(true)
+      const next = new URLSearchParams(searchParams)
+      next.delete('new')
+      setSearchParams(next, { replace: true })
+    }
+  }, [searchParams, canCreate, setSearchParams])
 
   const tenderPersons = useMemo(
     () => users.filter((u) => u.role === ROLES.TENDER_PERSON && u.active !== false),
