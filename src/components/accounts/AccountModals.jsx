@@ -7,6 +7,7 @@ import {
 } from '../../services/operationsWorkflow.js'
 import { formatCurrencyINR } from '../../utils/formatters.js'
 import FormModal from '../modals/FormModal.jsx'
+import SelectBox from '../common/SelectBox.jsx'
 
 export function BillFormModal({
   open,
@@ -109,7 +110,7 @@ export function BillFormModal({
 
         <div>
           <label className={labelClass}>Linked Project *</label>
-          <select
+          <SelectBox
             value={projectId}
             disabled={Boolean(initialBill)}
             onChange={(e) => setProjectId(e.target.value)}
@@ -121,7 +122,7 @@ export function BillFormModal({
                 {p.workOrderNo} — {p.name}
               </option>
             ))}
-          </select>
+          </SelectBox>
           {errors.projectId && (
             <p className="mt-1 text-xs text-red-600 dark:text-red-400">
               {errors.projectId}
@@ -375,7 +376,7 @@ export function PaymentEntryModal({ open, bill, onRecordPayment, onClose }) {
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Payment Method
             </label>
-            <select
+            <SelectBox
               value={method}
               onChange={(e) => setMethod(e.target.value)}
               className={inputClass}
@@ -385,7 +386,7 @@ export function PaymentEntryModal({ open, bill, onRecordPayment, onClose }) {
                   {m}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
         </div>
 

@@ -4,6 +4,7 @@ import {
   FINAL_BILL_STATUSES,
 } from '../../services/operationsWorkflow.js'
 import FormModal from '../modals/FormModal.jsx'
+import SelectBox from '../common/SelectBox.jsx'
 
 export function FinalBillModal({
   open,
@@ -126,7 +127,7 @@ export function FinalBillModal({
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Final Bill Status
             </label>
-            <select
+            <SelectBox
               value={finalBillStatus}
               onChange={(e) => setFinalBillStatus(e.target.value)}
               className={inputClass}
@@ -136,7 +137,7 @@ export function FinalBillModal({
                   {s}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
 
           <div>
@@ -156,7 +157,7 @@ export function FinalBillModal({
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
             Responsible Employee
           </label>
-          <select
+          <SelectBox
             value={responsibleUserId}
             onChange={(e) => setResponsibleUserId(e.target.value)}
             className={inputClass}
@@ -167,7 +168,7 @@ export function FinalBillModal({
                 {u.name} ({u.designation})
               </option>
             ))}
-          </select>
+          </SelectBox>
         </div>
 
         <div>
@@ -260,7 +261,7 @@ export function CompletionCertModal({
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Certificate Status
             </label>
-            <select
+            <SelectBox
               value={completionCertStatus}
               onChange={(e) => setCompletionCertStatus(e.target.value)}
               className={inputClass}
@@ -270,7 +271,7 @@ export function CompletionCertModal({
                   {s}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
 
           <div>

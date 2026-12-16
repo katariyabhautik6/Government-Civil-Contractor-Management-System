@@ -18,6 +18,7 @@ import DashboardCard from '../components/cards/DashboardCard.jsx'
 import ProgressBar from '../components/charts/ProgressBar.jsx'
 import VisualSplitBar from '../components/charts/VisualSplitBar.jsx'
 import EmptyState from '../components/common/EmptyState.jsx'
+import StaffChip from '../components/common/StaffChip.jsx'
 import StatusBadge from '../components/common/StatusBadge.jsx'
 import FilterBar from '../components/forms/FilterBar.jsx'
 import SearchBar from '../components/forms/SearchBar.jsx'
@@ -37,6 +38,7 @@ import {
   formatCurrencyCompactINR,
   formatDateShort,
 } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 export default function Projects() {
   const { currentUser, currentRole, hasCapability } = useAuth()
@@ -193,37 +195,50 @@ export default function Projects() {
       key: 'name',
       label: 'Project / Work Order',
       render: (row) => (
-        <div className="min-w-44">
-          <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            <span>{row.id}</span>
-            <span>•</span>
-            <span>{row.workOrderNo}</span>
+        <div className="min-w-48 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              {row.id}
+            </span>
+            <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+              {row.workOrderNo}
+            </span>
           </div>
-          <p className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
+          <p className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100">
             {row.name}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {row.department} • {row.category} • {row.cityState}
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="text-slate-500 dark:text-slate-400 font-medium">
+              {row.department}
+            </span>
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+              {row.category}
+            </span>
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              {row.cityState}
+            </span>
+          </div>
         </div>
       ),
     },
     {
       key: 'contractValue',
-      label: 'Value & Dates',
+      label: 'Value & Target',
       render: (row) => {
         const monthly = getMonthlyFinancialTarget(row.contractValue, row.durationMonths)
         return (
-          <div className="text-xs whitespace-nowrap">
-            <p className="font-semibold text-slate-900 dark:text-slate-100">
+          <div className="space-y-1.5 text-xs whitespace-nowrap">
+            <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
               {formatCurrencyCompactINR(row.contractValue)}
             </p>
-            <p className="text-blue-600 dark:text-blue-400">
-              Target: {monthly.available ? `${formatCurrencyCompactINR(monthly.value)}/mo` : 'Unavailable'}
-            </p>
-            <p className="text-slate-500 dark:text-slate-400">
-              {formatDateShort(row.startDate)} – {formatDateShort(row.endDate)}
-            </p>
+            <div className="flex flex-wrap items-center gap-1 text-[11px]">
+              <span className="rounded-md bg-blue-50 px-1.5 py-0.5 font-semibold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                {monthly.available ? `${formatCurrencyCompactINR(monthly.value)}/mo` : 'N/A'}
+              </span>
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                {formatDateShort(row.startDate)} – {formatDateShort(row.endDate)}
+              </span>
+            </div>
           </div>
         )
       },
@@ -232,14 +247,11 @@ export default function Projects() {
       key: 'siteManagerId',
       label: 'Site Manager',
       render: (row) => (
-        <div className="text-xs whitespace-nowrap">
-          <p className="font-medium text-slate-900 dark:text-slate-100">
-            {getUserNameById(row.siteManagerId)}
-          </p>
-          <p className="text-slate-500 dark:text-slate-400">
-            Updated: {formatDateShort(row.lastUpdated)}
-          </p>
-        </div>
+        <StaffChip
+          name={getUserNameById(row.siteManagerId)}
+          subtitle={`Upd: ${formatDateShort(row.lastUpdated)}`}
+          tone="green"
+        />
       ),
     },
     {
@@ -454,7 +466,7 @@ export default function Projects() {
             )
           }
         >
-          <select
+          <SelectBox
             aria-label="Filter by region"
             value={regionFilter}
             onChange={(e) => setRegionFilter(e.target.value)}
@@ -464,9 +476,9 @@ export default function Projects() {
             <option value="Mumbai">Mumbai</option>
             <option value="Gujarat">Gujarat</option>
             <option value="Other">Other</option>
-          </select>
+          </SelectBox>
 
-          <select
+          <SelectBox
             aria-label="Filter by city"
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
@@ -478,9 +490,9 @@ export default function Projects() {
                 {c}
               </option>
             ))}
-          </select>
+          </SelectBox>
 
-          <select
+          <SelectBox
             aria-label="Filter by category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
@@ -491,9 +503,9 @@ export default function Projects() {
             <option value="Drainage">Drainage</option>
             <option value="Building">Building</option>
             <option value="Other">Other</option>
-          </select>
+          </SelectBox>
 
-          <select
+          <SelectBox
             aria-label="Filter by Site Manager"
             value={managerFilter}
             onChange={(e) => setManagerFilter(e.target.value)}
@@ -505,9 +517,9 @@ export default function Projects() {
                 {sm.name}
               </option>
             ))}
-          </select>
+          </SelectBox>
 
-          <select
+          <SelectBox
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -519,7 +531,7 @@ export default function Projects() {
                 {s}
               </option>
             ))}
-          </select>
+          </SelectBox>
 
           <div className="flex items-center gap-1.5 text-xs text-slate-500">
             <Clock className="h-3.5 w-3.5 shrink-0" />

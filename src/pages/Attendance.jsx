@@ -13,6 +13,7 @@ import { getVisibleProjects, ROLE_META, ROLES } from '../app/permissions.js'
 import DashboardCard from '../components/cards/DashboardCard.jsx'
 import VisualSplitBar from '../components/charts/VisualSplitBar.jsx'
 import EmptyState from '../components/common/EmptyState.jsx'
+import StaffChip from '../components/common/StaffChip.jsx'
 import StatusBadge from '../components/common/StatusBadge.jsx'
 import FilterBar from '../components/forms/FilterBar.jsx'
 import SearchBar from '../components/forms/SearchBar.jsx'
@@ -24,6 +25,7 @@ import { useData } from '../context/DataContext.jsx'
 import { ATTENDANCE_STATUSES } from '../services/operationsWorkflow.js'
 import { cn } from '../utils/cn.js'
 import { formatDateShort } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 function AttendanceFormModal({
   open,
@@ -125,7 +127,7 @@ function AttendanceFormModal({
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
             Employee *
           </label>
-          <select
+          <SelectBox
             value={employeeId}
             disabled={Boolean(initialRecord)}
             onChange={(e) => handleEmployeeChange(e.target.value)}
@@ -136,7 +138,7 @@ function AttendanceFormModal({
                 {emp.name} ({ROLE_META[emp.role]?.shortLabel || emp.role} • {emp.office})
               </option>
             ))}
-          </select>
+          </SelectBox>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -157,7 +159,7 @@ function AttendanceFormModal({
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Status *
             </label>
-            <select
+            <SelectBox
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               className={inputClass}
@@ -167,7 +169,7 @@ function AttendanceFormModal({
                   {s}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
         </div>
 
@@ -176,7 +178,7 @@ function AttendanceFormModal({
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Office / Region
             </label>
-            <select
+            <SelectBox
               value={office}
               onChange={(e) => setOffice(e.target.value)}
               className={inputClass}
@@ -184,14 +186,14 @@ function AttendanceFormModal({
               <option value="Mumbai">Mumbai</option>
               <option value="Gujarat">Gujarat</option>
               <option value="Other">Other</option>
-            </select>
+            </SelectBox>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Site / Project (Optional)
             </label>
-            <select
+            <SelectBox
               value={projectId}
               onChange={(e) => setProjectId(e.target.value)}
               className={inputClass}
@@ -202,7 +204,7 @@ function AttendanceFormModal({
                   {p.name}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
         </div>
 
@@ -350,21 +352,19 @@ export default function Attendance() {
       key: 'employeeName',
       label: 'Employee',
       render: (row) => (
-        <div>
-          <p className="font-semibold text-slate-900 dark:text-slate-100">
-            {row.employeeName}
-          </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {ROLE_META[row.role]?.shortLabel || row.role} • {row.office}
-          </p>
-        </div>
+        <StaffChip
+          name={row.employeeName}
+          subtitle={`${ROLE_META[row.role]?.shortLabel || row.role} • ${row.office}`}
+        />
       ),
     },
     {
       key: 'projectId',
       label: 'Office / Site',
       render: (row) => (
-        <span className="text-xs">{getProjectName(row.projectId)}</span>
+        <span className="inline-flex rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          {getProjectName(row.projectId)}
+        </span>
       ),
     },
     {
@@ -427,21 +427,17 @@ export default function Attendance() {
       key: 'employeeName',
       label: 'Employee',
       render: (row) => (
-        <div>
-          <p className="font-semibold text-slate-900 dark:text-slate-100">
-            {row.employeeName}
-          </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {ROLE_META[row.role]?.shortLabel || row.role} • {row.office}
-          </p>
-        </div>
+        <StaffChip
+          name={row.employeeName}
+          subtitle={`${ROLE_META[row.role]?.shortLabel || row.role} • ${row.office}`}
+        />
       ),
     },
     {
       key: 'present',
       label: 'Present',
       render: (row) => (
-        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+        <span className="inline-flex items-center justify-center min-w-8 rounded-lg bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
           {row.present}
         </span>
       ),
@@ -450,7 +446,7 @@ export default function Attendance() {
       key: 'halfDay',
       label: 'Half Day',
       render: (row) => (
-        <span className="font-semibold text-amber-600 dark:text-amber-400">
+        <span className="inline-flex items-center justify-center min-w-8 rounded-lg bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
           {row.halfDay}
         </span>
       ),
@@ -459,7 +455,7 @@ export default function Attendance() {
       key: 'absent',
       label: 'Absent',
       render: (row) => (
-        <span className="font-semibold text-red-600 dark:text-red-400">
+        <span className="inline-flex items-center justify-center min-w-8 rounded-lg bg-red-50 px-2 py-0.5 text-xs font-bold text-red-700 dark:bg-red-500/15 dark:text-red-300">
           {row.absent}
         </span>
       ),
@@ -468,7 +464,9 @@ export default function Attendance() {
       key: 'totalLogged',
       label: 'Total Days Logged',
       render: (row) => (
-        <span className="font-semibold">{row.totalLogged}</span>
+        <span className="inline-flex items-center justify-center min-w-8 rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+          {row.totalLogged}
+        </span>
       ),
     },
   ]
@@ -628,7 +626,7 @@ export default function Attendance() {
               onChange={(e) => setDateFilter(e.target.value)}
               className={selectClass}
             />
-            <select
+            <SelectBox
               aria-label="Filter by role"
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
@@ -640,8 +638,8 @@ export default function Attendance() {
                   {r.label}
                 </option>
               ))}
-            </select>
-            <select
+            </SelectBox>
+            <SelectBox
               aria-label="Filter by office"
               value={officeFilter}
               onChange={(e) => setOfficeFilter(e.target.value)}
@@ -650,7 +648,7 @@ export default function Attendance() {
               <option value="ALL">All Offices</option>
               <option value="Mumbai">Mumbai</option>
               <option value="Gujarat">Gujarat</option>
-            </select>
+            </SelectBox>
           </FilterBar>
         ) : (
           <FilterBar label="Month">

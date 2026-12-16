@@ -165,7 +165,12 @@
   }
 }
 
+.filter-controls-grid > .custom-select-wrap {
+  width: 100%;
+}
+
 .filter-controls-grid > select,
+.filter-controls-grid > .custom-select-wrap > button,
 .filter-controls-grid > input[type="date"],
 .filter-controls-grid > input[type="month"] {
   width: 100%;
@@ -191,12 +196,14 @@
 }
 
 .filter-controls-grid > select:hover,
+.filter-controls-grid > .custom-select-wrap > button:hover,
 .filter-controls-grid > input:hover {
   background-color: rgb(255 255 255);
   border-color: rgb(148 163 184);
 }
 
 .filter-controls-grid > select:focus,
+.filter-controls-grid > .custom-select-wrap > button:focus,
 .filter-controls-grid > input:focus {
   outline: none;
   background-color: rgb(255 255 255);
@@ -204,7 +211,7 @@
   box-shadow: 0 0 0 3px rgb(59 130 246 / 0.14);
 }
 
-.filter-controls-grid > div {
+.filter-controls-grid > div:not(.custom-select-wrap) {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
@@ -218,13 +225,13 @@
 }
 
 @media (min-width: 768px) {
-  .filter-controls-grid > div {
+  .filter-controls-grid > div:not(.custom-select-wrap) {
     grid-column: span 2 / span 2;
     flex-wrap: nowrap;
   }
 }
 
-.filter-controls-grid > div input[type="date"] {
+.filter-controls-grid > div:not(.custom-select-wrap) input[type="date"] {
   flex: 1 1 0%;
   min-width: 0;
   min-height: 1.9rem;
@@ -236,9 +243,10 @@
 }
 
 .dark .filter-controls-grid > select,
+.dark .filter-controls-grid > .custom-select-wrap > button,
 .dark .filter-controls-grid > input[type="date"],
 .dark .filter-controls-grid > input[type="month"],
-.dark .filter-controls-grid > div {
+.dark .filter-controls-grid > div:not(.custom-select-wrap) {
   border-color: rgb(51 65 85);
   background-color: rgb(2 6 23 / 0.65);
   color: rgb(226 232 240);
@@ -249,18 +257,20 @@
 }
 
 .dark .filter-controls-grid > select:hover,
+.dark .filter-controls-grid > .custom-select-wrap > button:hover,
 .dark .filter-controls-grid > input:hover {
   background-color: rgb(15 23 42);
   border-color: rgb(71 85 105);
 }
 
 .dark .filter-controls-grid > select:focus,
+.dark .filter-controls-grid > .custom-select-wrap > button:focus,
 .dark .filter-controls-grid > input:focus {
   background-color: rgb(15 23 42);
   border-color: rgb(59 130 246);
 }
 
-.dark .filter-controls-grid > div input[type="date"] {
+.dark .filter-controls-grid > div:not(.custom-select-wrap) input[type="date"] {
   border-color: rgb(51 65 85);
   background-color: rgb(15 23 42);
   color: rgb(226 232 240);

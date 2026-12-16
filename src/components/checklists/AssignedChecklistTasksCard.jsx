@@ -4,6 +4,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { CHECKLIST_STATUSES } from '../../services/tenderWorkflow.js'
 import { formatDateShort } from '../../utils/formatters.js'
 import StatusBadge from '../common/StatusBadge.jsx'
+import SelectBox from '../common/SelectBox.jsx'
 
 export default function AssignedChecklistTasksCard() {
   const { currentUser } = useAuth()
@@ -67,7 +68,7 @@ export default function AssignedChecklistTasksCard() {
                 </p>
               </div>
 
-              <select
+              <SelectBox
                 aria-label={`Update status for ${task.title}`}
                 value={task.status}
                 onChange={(e) =>
@@ -85,7 +86,7 @@ export default function AssignedChecklistTasksCard() {
                     {s}
                   </option>
                 ))}
-              </select>
+              </SelectBox>
             </div>
           )
         })}

@@ -7,6 +7,7 @@ import {
   validateProjectInput,
 } from '../../services/projectWorkflow.js'
 import FormModal from '../modals/FormModal.jsx'
+import SelectBox from '../common/SelectBox.jsx'
 
 const EMPTY_FORM = {
   tenderId: '',
@@ -256,7 +257,7 @@ export default function ProjectFormModal({
               <Sparkles className="h-3.5 w-3.5" />
               <span>Link &amp; Prefill from Won Tender (Optional)</span>
             </label>
-            <select
+            <SelectBox
               value={form.tenderId}
               onChange={(e) => handlePrefillFromTender(e.target.value)}
               className="mt-1.5 w-full min-h-10 rounded-xl border border-blue-200 bg-white px-3 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
@@ -267,7 +268,7 @@ export default function ProjectFormModal({
                   {t.referenceNo} — {t.title}
                 </option>
               ))}
-            </select>
+            </SelectBox>
             {errors.tenderId && (
               <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                 {errors.tenderId}
@@ -333,7 +334,7 @@ export default function ProjectFormModal({
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <label className={labelClass}>Category</label>
-            <select
+            <SelectBox
               value={form.category}
               onChange={(e) => setField('category', e.target.value)}
               className={inputClass}
@@ -342,12 +343,12 @@ export default function ProjectFormModal({
               <option value="Drainage">Drainage</option>
               <option value="Building">Building</option>
               <option value="Other">Other</option>
-            </select>
+            </SelectBox>
           </div>
 
           <div>
             <label className={labelClass}>Region / Office</label>
-            <select
+            <SelectBox
               value={form.office}
               onChange={(e) => setField('office', e.target.value)}
               className={inputClass}
@@ -355,12 +356,12 @@ export default function ProjectFormModal({
               <option value="Mumbai">Mumbai</option>
               <option value="Gujarat">Gujarat</option>
               <option value="Other">Other</option>
-            </select>
+            </SelectBox>
           </div>
 
           <div>
             <label className={labelClass}>Project Status</label>
-            <select
+            <SelectBox
               value={form.status}
               onChange={(e) => setField('status', e.target.value)}
               className={inputClass}
@@ -370,7 +371,7 @@ export default function ProjectFormModal({
                   {s}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
         </div>
 
@@ -429,7 +430,7 @@ export default function ProjectFormModal({
 
           <div>
             <label className={labelClass}>Assigned Site Manager *</label>
-            <select
+            <SelectBox
               value={form.siteManagerId}
               onChange={(e) => setField('siteManagerId', e.target.value)}
               className={inputClass}
@@ -440,7 +441,7 @@ export default function ProjectFormModal({
                   {sm.name} ({sm.office})
                 </option>
               ))}
-            </select>
+            </SelectBox>
             {errors.siteManagerId && (
               <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                 {errors.siteManagerId}

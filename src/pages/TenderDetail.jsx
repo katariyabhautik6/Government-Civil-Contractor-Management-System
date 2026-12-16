@@ -34,6 +34,7 @@ import {
   formatDateShort,
   formatDateTimeIN,
 } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 export default function TenderDetail() {
   const { tenderId } = useParams()
@@ -547,7 +548,7 @@ export default function TenderDetail() {
                 <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
                   Bid Stage
                 </label>
-                <select
+                <SelectBox
                   aria-label="Bid Stage"
                   value={bidStage}
                   onChange={(e) => setBidStage(e.target.value)}
@@ -558,13 +559,13 @@ export default function TenderDetail() {
                       {stage}
                     </option>
                   ))}
-                </select>
+                </SelectBox>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
                   Tender Result
                 </label>
-                <select
+                <SelectBox
                   aria-label="Tender Result"
                   value={outcome}
                   onChange={(e) => setOutcome(e.target.value)}
@@ -575,7 +576,7 @@ export default function TenderDetail() {
                       {res}
                     </option>
                   ))}
-                </select>
+                </SelectBox>
               </div>
             </div>
             <div className="flex justify-end">

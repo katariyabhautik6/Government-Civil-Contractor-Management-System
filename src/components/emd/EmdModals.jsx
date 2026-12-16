@@ -9,6 +9,7 @@ import {
 } from '../../utils/formatters.js'
 import StatusBadge from '../common/StatusBadge.jsx'
 import FormModal from '../modals/FormModal.jsx'
+import SelectBox from '../common/SelectBox.jsx'
 
 export function EmdFollowUpModal({
   open,
@@ -88,7 +89,7 @@ export function EmdFollowUpModal({
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Follow-Up Status
             </label>
-            <select
+            <SelectBox
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               disabled={remaining <= 0}
@@ -99,7 +100,7 @@ export function EmdFollowUpModal({
               {remaining > 0 && (record.refundedAmount || 0) > 0 && (
                 <option value="Partially Received">Partially Received</option>
               )}
-            </select>
+            </SelectBox>
           </div>
 
           <div>
@@ -120,7 +121,7 @@ export function EmdFollowUpModal({
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Responsible Tender Person
             </label>
-            <select
+            <SelectBox
               value={assignedTo}
               onChange={(e) => setAssignedTo(e.target.value)}
               className="mt-1 w-full min-h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -132,7 +133,7 @@ export function EmdFollowUpModal({
                     {u.name} ({u.office})
                   </option>
                 ))}
-            </select>
+            </SelectBox>
           </div>
         )}
 

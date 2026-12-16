@@ -30,6 +30,7 @@ import {
   formatCurrencyINR,
   formatDateShort,
 } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 export default function Closure() {
   const { currentUser, currentRole } = useAuth()
@@ -199,7 +200,7 @@ export default function Closure() {
           placeholder="Search project by name, ID, or work order..."
         />
         <FilterBar label="Closure Status">
-          <select
+          <SelectBox
             aria-label="Filter by closure status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -209,7 +210,7 @@ export default function Closure() {
             <option value="Closure Pending">Closure Pending</option>
             <option value="Ready for Closure">Ready for Closure</option>
             <option value="Closed">Closed</option>
-          </select>
+          </SelectBox>
         </FilterBar>
       </div>
 

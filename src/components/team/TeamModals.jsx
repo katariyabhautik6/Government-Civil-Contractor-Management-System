@@ -5,6 +5,7 @@ import { validateEmployeeInput } from '../../services/operationsWorkflow.js'
 import { formatDateShort } from '../../utils/formatters.js'
 import StatusBadge from '../common/StatusBadge.jsx'
 import FormModal from '../modals/FormModal.jsx'
+import SelectBox from '../common/SelectBox.jsx'
 
 export function EmployeeFormModal({
   open,
@@ -152,7 +153,7 @@ export function EmployeeFormModal({
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <label className={labelClass}>Role *</label>
-            <select
+            <SelectBox
               value={role}
               onChange={(e) => setRole(e.target.value)}
               className={inputClass}
@@ -162,12 +163,12 @@ export function EmployeeFormModal({
                   {r.label}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
 
           <div>
             <label className={labelClass}>Office / Region *</label>
-            <select
+            <SelectBox
               value={office}
               onChange={(e) => setOffice(e.target.value)}
               className={inputClass}
@@ -176,7 +177,7 @@ export function EmployeeFormModal({
               <option value="Gujarat">Gujarat</option>
               <option value="Mumbai & Gujarat">Mumbai &amp; Gujarat</option>
               <option value="Other">Other</option>
-            </select>
+            </SelectBox>
           </div>
 
           <div>
@@ -397,7 +398,7 @@ export function EmployeeDetailModal({
               <span>Reassign Open Work to Another Active Staff</span>
             </p>
             <div className="flex flex-col sm:flex-row gap-2">
-              <select
+              <SelectBox
                 value={reassignTo}
                 onChange={(e) => setReassignTo(e.target.value)}
                 className="flex-1 min-h-10 rounded-xl border border-amber-200 bg-white px-3 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
@@ -409,7 +410,7 @@ export function EmployeeDetailModal({
                       {u.name} ({ROLE_META[u.role]?.shortLabel})
                     </option>
                   ))}
-              </select>
+              </SelectBox>
               <button
                 type="button"
                 onClick={() => {

@@ -15,6 +15,7 @@ import { ROLE_META, ROLES } from '../app/permissions.js'
 import DashboardCard from '../components/cards/DashboardCard.jsx'
 import VisualSplitBar from '../components/charts/VisualSplitBar.jsx'
 import EmptyState from '../components/common/EmptyState.jsx'
+import StaffChip from '../components/common/StaffChip.jsx'
 import StatusBadge from '../components/common/StatusBadge.jsx'
 import FilterBar from '../components/forms/FilterBar.jsx'
 import SearchBar from '../components/forms/SearchBar.jsx'
@@ -28,6 +29,7 @@ import {
 import { useAuth } from '../context/AuthContext.jsx'
 import { useData } from '../context/DataContext.jsx'
 import { formatDateShort } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 export default function Team() {
   const { currentUser } = useAuth()
@@ -144,16 +146,20 @@ export default function Team() {
       key: 'name',
       label: 'Employee',
       render: (row) => (
-        <div className="min-w-44">
-          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            {row.id} • Joined {formatDateShort(row.joiningDate)}
-          </p>
-          <p className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
-            {row.name}
-          </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {row.designation || 'Staff'} • {row.phone || row.email || '—'}
-          </p>
+        <div className="min-w-48 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              {row.id}
+            </span>
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+              Joined {formatDateShort(row.joiningDate)}
+            </span>
+          </div>
+          <StaffChip
+            name={row.name}
+            subtitle={`${row.designation || 'Staff'} • ${row.phone || row.email || '—'}`}
+            tone={row.active !== false ? 'blue' : 'orange'}
+          />
         </div>
       ),
     },
@@ -161,15 +167,17 @@ export default function Team() {
       key: 'role',
       label: 'Role & Office',
       render: (row) => (
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <StatusBadge
             label={ROLE_META[row.role]?.label || row.role}
             tone="blue"
             size="xs"
           />
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {row.office}
-          </p>
+          <div>
+            <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              {row.office}
+            </span>
+          </div>
         </div>
       ),
     },
@@ -184,12 +192,21 @@ export default function Team() {
           a.emd.length +
           a.checklistItems.length
         return (
-          <div className="text-xs">
-            <p className="font-semibold">{total} linked</p>
-            <p className="text-slate-500 dark:text-slate-400">
-              {a.projects.length} Sites • {a.tenders.length} Tenders •{' '}
-              {a.checklistItems.length} Tasks
+          <div className="space-y-1.5 text-xs">
+            <p className="font-semibold text-slate-900 dark:text-slate-100">
+              {total} linked
             </p>
+            <div className="flex flex-wrap items-center gap-1 text-[10px] font-semibold">
+              <span className="rounded-md bg-blue-50 px-1.5 py-0.5 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                {a.projects.length} Sites
+              </span>
+              <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                {a.tenders.length} Tenders
+              </span>
+              <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                {a.checklistItems.length} Tasks
+              </span>
+            </div>
           </div>
         )
       },
@@ -389,7 +406,7 @@ export default function Team() {
             )
           }
         >
-          <select
+          <SelectBox
             aria-label="Filter by role"
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
@@ -401,9 +418,9 @@ export default function Team() {
                 {r.label}
               </option>
             ))}
-          </select>
+          </SelectBox>
 
-          <select
+          <SelectBox
             aria-label="Filter by office"
             value={officeFilter}
             onChange={(e) => setOfficeFilter(e.target.value)}
@@ -413,9 +430,9 @@ export default function Team() {
             <option value="Mumbai">Mumbai</option>
             <option value="Gujarat">Gujarat</option>
             <option value="Mumbai & Gujarat">Mumbai &amp; Gujarat</option>
-          </select>
+          </SelectBox>
 
-          <select
+          <SelectBox
             aria-label="Filter by active status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -424,7 +441,7 @@ export default function Team() {
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active Only</option>
             <option value="INACTIVE">Inactive Only</option>
-          </select>
+          </SelectBox>
         </FilterBar>
       </div>
 

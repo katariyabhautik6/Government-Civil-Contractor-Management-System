@@ -31,6 +31,7 @@ import {
   formatCurrencyCompactINR,
   formatDateShort,
 } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 export default function Sites() {
   const { currentUser, currentRole } = useAuth()
@@ -214,7 +215,7 @@ export default function Sites() {
           placeholder="Search sites by name, work order no., city, or address..."
         />
         <FilterBar label="Filters">
-          <select
+          <SelectBox
             aria-label="Filter by region"
             value={regionFilter}
             onChange={(e) => setRegionFilter(e.target.value)}
@@ -224,9 +225,9 @@ export default function Sites() {
             <option value="Mumbai">Mumbai</option>
             <option value="Gujarat">Gujarat</option>
             <option value="Other">Other</option>
-          </select>
+          </SelectBox>
 
-          <select
+          <SelectBox
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -238,10 +239,10 @@ export default function Sites() {
                 {s}
               </option>
             ))}
-          </select>
+          </SelectBox>
 
           {isAdmin && (
-            <select
+            <SelectBox
               aria-label="Filter by Site Manager"
               value={managerFilter}
               onChange={(e) => setManagerFilter(e.target.value)}
@@ -253,7 +254,7 @@ export default function Sites() {
                   {sm.name}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           )}
         </FilterBar>
       </div>

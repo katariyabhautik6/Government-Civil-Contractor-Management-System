@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AlertCircle } from 'lucide-react'
 import { validateProgressUpdateInput } from '../../services/projectWorkflow.js'
 import FormModal from '../modals/FormModal.jsx'
+import SelectBox from '../common/SelectBox.jsx'
 
 export default function SiteProgressModal({
   open,
@@ -123,7 +124,7 @@ export default function SiteProgressModal({
         {!project && (
           <div>
             <label className={labelClass}>Project / Site *</label>
-            <select
+            <SelectBox
               value={projectId}
               onChange={(e) => handleProjectChange(e.target.value)}
               className={inputClass}
@@ -133,7 +134,7 @@ export default function SiteProgressModal({
                   {p.name} ({p.workOrderNo})
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
         )}
 

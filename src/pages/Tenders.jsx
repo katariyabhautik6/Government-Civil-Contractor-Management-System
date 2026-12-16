@@ -16,6 +16,7 @@ import { getVisibleEmd, getVisibleTenders, ROLES } from '../app/permissions.js'
 import DashboardCard from '../components/cards/DashboardCard.jsx'
 import VisualSplitBar from '../components/charts/VisualSplitBar.jsx'
 import EmptyState from '../components/common/EmptyState.jsx'
+import StaffChip from '../components/common/StaffChip.jsx'
 import StatusBadge from '../components/common/StatusBadge.jsx'
 import FilterBar from '../components/forms/FilterBar.jsx'
 import SearchBar from '../components/forms/SearchBar.jsx'
@@ -34,6 +35,7 @@ import {
   formatCurrencyINR,
   formatDateShort,
 } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 export default function Tenders() {
   const { currentUser, currentRole, hasCapability } = useAuth()
@@ -219,18 +221,31 @@ export default function Tenders() {
       key: 'title',
       label: 'Tender / Reference',
       render: (row) => (
-        <div className="min-w-44">
-          <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            <span>{row.id}</span>
-            <span>•</span>
-            <span>{row.referenceNo}</span>
+        <div className="min-w-48 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              {row.id}
+            </span>
+            <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+              {row.referenceNo}
+            </span>
           </div>
-          <p className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
+          <p className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100">
             {row.title}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {row.department || '—'} • {row.category} • {row.office}
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            {row.department && (
+              <span className="text-slate-500 dark:text-slate-400 font-medium">
+                {row.department}
+              </span>
+            )}
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+              {row.category}
+            </span>
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              {row.office}
+            </span>
+          </div>
         </div>
       ),
     },
@@ -238,7 +253,7 @@ export default function Tenders() {
       key: 'bidStage',
       label: 'Bid Progress',
       render: (row) => (
-        <div className="w-full max-w-[165px] md:w-36">
+        <div className="w-full max-w-[175px] md:w-40">
           <BidStageStepper stage={row.bidStage} outcome={row.outcome} compact />
         </div>
       ),
@@ -250,7 +265,7 @@ export default function Tenders() {
         const checklist = getLinkedChecklist(row.id)
         const emdRec = getLinkedEmd(row.id)
         return (
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <StatusBadge
               label={row.outcome}
               tone={
@@ -270,7 +285,7 @@ export default function Tenders() {
                     e.stopPropagation()
                     handleStartChecklist(row.id)
                   }}
-                  className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-emerald-400 cursor-pointer"
+                  className="inline-flex items-center rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 cursor-pointer"
                 >
                   + Start Checklist
                 </button>
@@ -281,7 +296,7 @@ export default function Tenders() {
                 <Link
                   to="/checklists"
                   onClick={(e) => e.stopPropagation()}
-                  className="text-[11px] font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                  className="inline-flex items-center rounded-lg bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-300"
                 >
                   Checklist Active
                 </Link>
@@ -292,7 +307,7 @@ export default function Tenders() {
                 <Link
                   to="/emd"
                   onClick={(e) => e.stopPropagation()}
-                  className="text-[11px] font-semibold text-amber-700 hover:underline dark:text-amber-400"
+                  className="inline-flex items-center rounded-lg bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300"
                 >
                   EMD: {emdRec.status}
                 </Link>
@@ -306,41 +321,57 @@ export default function Tenders() {
       key: 'emdAmount',
       label: 'Value / EMD',
       render: (row) => (
-        <div className="text-xs whitespace-nowrap">
-          <p className="font-semibold text-slate-900 dark:text-slate-100">
-            Val: {formatCurrencyCompactINR(row.estimatedValue)}
+        <div className="space-y-1.5 text-xs whitespace-nowrap">
+          <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            {formatCurrencyCompactINR(row.estimatedValue)}
           </p>
-          <p className="text-slate-600 dark:text-slate-300">
-            EMD: {formatCurrencyINR(row.emdAmount)}
-          </p>
-          <p className="text-slate-500 dark:text-slate-400">
-            Exp: {formatCurrencyINR(row.expenses)}
-          </p>
+          <div className="flex flex-wrap items-center gap-1 text-[11px]">
+            <span
+              title={`EMD: ${formatCurrencyINR(row.emdAmount)}`}
+              className="rounded-md bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+            >
+              EMD {formatCurrencyCompactINR(row.emdAmount)}
+            </span>
+            <span
+              title={`Expenses: ${formatCurrencyINR(row.expenses)}`}
+              className="rounded-md bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            >
+              Exp {formatCurrencyCompactINR(row.expenses)}
+            </span>
+          </div>
         </div>
       ),
     },
     {
       key: 'assignedTo',
-      label: 'Owner & Last Update',
-      render: (row) => (
-        <div className="text-xs whitespace-nowrap">
-          <p className="font-medium text-slate-900 dark:text-slate-100">
-            {row.assignedTo ? getUserNameById(row.assignedTo) : 'Unassigned'}
-          </p>
-          <p className="text-slate-500 dark:text-slate-400">
-            Sub: {formatDateShort(row.submissionDate)} • Due: {formatDateShort(row.deadlineDate)}
-          </p>
-          <p className="text-[11px] text-slate-400 dark:text-slate-500">
-            Upd: {row.updatedByName || getUserNameById(row.updatedBy)} • {formatDateShort(row.updatedAt || row.createdAt)}
-          </p>
-        </div>
-      ),
+      label: 'Owner & Dates',
+      render: (row) => {
+        const ownerName = row.assignedTo
+          ? getUserNameById(row.assignedTo)
+          : 'Unassigned'
+        return (
+          <div className="space-y-1.5 text-xs whitespace-nowrap">
+            <StaffChip
+              name={ownerName}
+              subtitle={`Upd: ${formatDateShort(row.updatedAt || row.createdAt)}`}
+            />
+            <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800">
+                Sub {formatDateShort(row.submissionDate)}
+              </span>
+              <span className="rounded-md bg-blue-50 px-1.5 py-0.5 font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                Due {formatDateShort(row.deadlineDate)}
+              </span>
+            </div>
+          </div>
+        )
+      },
     },
     {
       key: 'actions',
       label: 'Actions',
       render: (row) => (
-        <div className="flex items-center justify-end md:justify-start gap-1.5">
+        <div className="flex items-center justify-end md:justify-start gap-1.5 whitespace-nowrap">
           <button
             type="button"
             onClick={(e) => {
@@ -349,9 +380,9 @@ export default function Tenders() {
             }}
             aria-label={`View ${row.title}`}
             title="View Tender Details"
-            className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:bg-blue-50/50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer whitespace-nowrap"
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Eye className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
             <span>View Details</span>
           </button>
           <button
@@ -555,7 +586,7 @@ export default function Tenders() {
             )
           }
         >
-          <select
+          <SelectBox
             aria-label="Filter by outcome"
             value={outcomeFilter}
             onChange={(e) => setOutcomeFilter(e.target.value)}
@@ -567,9 +598,9 @@ export default function Tenders() {
                 {o}
               </option>
             ))}
-          </select>
+          </SelectBox>
 
-          <select
+          <SelectBox
             aria-label="Filter by bid stage"
             value={stageFilter}
             onChange={(e) => setStageFilter(e.target.value)}
@@ -581,10 +612,10 @@ export default function Tenders() {
                 {s}
               </option>
             ))}
-          </select>
+          </SelectBox>
 
           {isAdmin && (
-            <select
+            <SelectBox
               aria-label="Filter by Tender Person"
               value={ownerFilter}
               onChange={(e) => setOwnerFilter(e.target.value)}
@@ -596,10 +627,10 @@ export default function Tenders() {
                   {u.name}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           )}
 
-          <select
+          <SelectBox
             aria-label="Filter by department"
             value={departmentFilter}
             onChange={(e) => setDepartmentFilter(e.target.value)}
@@ -611,9 +642,9 @@ export default function Tenders() {
                 {d}
               </option>
             ))}
-          </select>
+          </SelectBox>
 
-          <select
+          <SelectBox
             aria-label="Filter by category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
@@ -624,9 +655,9 @@ export default function Tenders() {
             <option value="Drainage">Drainage</option>
             <option value="Building">Building</option>
             <option value="Other">Other</option>
-          </select>
+          </SelectBox>
 
-          <select
+          <SelectBox
             aria-label="Filter by region"
             value={officeFilter}
             onChange={(e) => setOfficeFilter(e.target.value)}
@@ -636,7 +667,7 @@ export default function Tenders() {
             <option value="Mumbai">Mumbai</option>
             <option value="Gujarat">Gujarat</option>
             <option value="Other">Other</option>
-          </select>
+          </SelectBox>
 
           <div className="flex items-center gap-1.5 text-xs text-slate-500">
             <span>From</span>

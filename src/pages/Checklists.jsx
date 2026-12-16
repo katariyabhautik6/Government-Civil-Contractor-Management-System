@@ -26,6 +26,7 @@ import {
 import { CHECKLIST_STATUSES } from '../services/tenderWorkflow.js'
 import { cn } from '../utils/cn.js'
 import { formatDateShort } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 function ChecklistItemModal({
   open,
@@ -128,7 +129,7 @@ function ChecklistItemModal({
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Responsible Employee
             </label>
-            <select
+            <SelectBox
               value={assignedTo}
               onChange={(e) => setAssignedTo(e.target.value)}
               className="mt-1 w-full min-h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -139,7 +140,7 @@ function ChecklistItemModal({
                   {u.name} ({u.designation})
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
 
           <div>
@@ -160,7 +161,7 @@ function ChecklistItemModal({
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Status
             </label>
-            <select
+            <SelectBox
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               className="mt-1 w-full min-h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -170,7 +171,7 @@ function ChecklistItemModal({
                   {s}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
 
           <label className="flex items-center gap-2.5 pt-5 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
@@ -474,7 +475,7 @@ export default function Checklists() {
                         </p>
                       </div>
 
-                      <select
+                      <SelectBox
                         value={item.status}
                         onChange={(e) =>
                           updateChecklistItem(
@@ -491,7 +492,7 @@ export default function Checklists() {
                             {s}
                           </option>
                         ))}
-                      </select>
+                      </SelectBox>
                     </div>
                   ))}
                 </div>
@@ -675,7 +676,7 @@ export default function Checklists() {
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0 pt-1 sm:pt-0">
-                          <select
+                          <SelectBox
                             aria-label={`Status for ${item.title}`}
                             value={item.status}
                             onChange={(e) =>
@@ -700,7 +701,7 @@ export default function Checklists() {
                                 {s}
                               </option>
                             ))}
-                          </select>
+                          </SelectBox>
 
                           <button
                             type="button"

@@ -13,6 +13,7 @@ import { getVisibleEmd, ROLES } from '../app/permissions.js'
 import DashboardCard from '../components/cards/DashboardCard.jsx'
 import VisualSplitBar from '../components/charts/VisualSplitBar.jsx'
 import EmptyState from '../components/common/EmptyState.jsx'
+import StaffChip from '../components/common/StaffChip.jsx'
 import StatusBadge from '../components/common/StatusBadge.jsx'
 import {
   EmdDetailModal,
@@ -36,6 +37,7 @@ import {
   formatCurrencyINR,
   formatDateShort,
 } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 export default function EMD() {
   const { currentUser, currentRole } = useAuth()
@@ -94,16 +96,21 @@ export default function EMD() {
       key: 'tenderTitle',
       label: 'Lost Tender & Refs',
       render: (row) => (
-        <div className="min-w-44">
-          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            {row.id} • {row.tenderRefNo}
-          </p>
-          <p className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
+        <div className="min-w-48 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              {row.id}
+            </span>
+            <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+              {row.tenderRefNo}
+            </span>
+          </div>
+          <p className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100">
             {row.tenderTitle}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
             EMD Ref: {row.emdRefNo}
-          </p>
+          </span>
         </div>
       ),
     },
@@ -112,17 +119,30 @@ export default function EMD() {
       label: 'EMD / Balance',
       render: (row) => {
         const balance = getEmdRemainingBalance(row)
+        const total = Number(row.emdAmount) || 0
+        const pct = total > 0 ? Math.min(100, Math.round(((Number(row.refundedAmount) || 0) / total) * 100)) : 0
         return (
-          <div className="text-xs whitespace-nowrap">
-            <p className="font-semibold text-slate-900 dark:text-slate-100">
-              Total: {formatCurrencyINR(row.emdAmount)}
-            </p>
-            <p className="text-emerald-600 dark:text-emerald-400">
-              Recv: {formatCurrencyINR(row.refundedAmount || 0)}
-            </p>
-            <p className="font-semibold text-amber-600 dark:text-amber-400">
-              Bal: {formatCurrencyINR(balance)}
-            </p>
+          <div className="space-y-1.5 text-xs whitespace-nowrap min-w-36">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                {formatCurrencyCompactINR(row.emdAmount)}
+              </span>
+              <span className="text-[10px] font-semibold text-slate-500">{pct}% recd</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-emerald-500 transition-all"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-1 text-[11px]">
+              <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                Recv {formatCurrencyCompactINR(row.refundedAmount || 0)}
+              </span>
+              <span className="rounded-md bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                Bal {formatCurrencyCompactINR(balance)}
+              </span>
+            </div>
           </div>
         )
       },
@@ -134,21 +154,23 @@ export default function EMD() {
         const isOverdue =
           !isEmdSettled(row) && row.followUpDate && row.followUpDate < todayISO
         return (
-          <div className="text-xs whitespace-nowrap">
-            <p className="font-medium text-slate-900 dark:text-slate-100">
-              {getUserNameById(row.assignedTo)}
-            </p>
-            <p
-              className={
-                isOverdue
-                  ? 'font-semibold text-red-600 dark:text-red-400'
-                  : 'text-slate-500 dark:text-slate-400'
-              }
-            >
-              {isEmdSettled(row)
-                ? `Recd: ${formatDateShort(row.refundReceivedDate)}`
-                : `Due: ${formatDateShort(row.followUpDate)}${isOverdue ? ' (Overdue)' : ''}`}
-            </p>
+          <div className="space-y-1.5 text-xs whitespace-nowrap">
+            <StaffChip name={getUserNameById(row.assignedTo)} tone="orange" />
+            <div>
+              <span
+                className={
+                  isEmdSettled(row)
+                    ? 'inline-flex rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                    : isOverdue
+                      ? 'inline-flex rounded-md bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-500/15 dark:text-red-300'
+                      : 'inline-flex rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                }
+              >
+                {isEmdSettled(row)
+                  ? `Recd: ${formatDateShort(row.refundReceivedDate)}`
+                  : `Due: ${formatDateShort(row.followUpDate)}${isOverdue ? ' • Overdue' : ''}`}
+              </span>
+            </div>
           </div>
         )
       },
@@ -345,7 +367,7 @@ export default function EMD() {
             )
           }
         >
-          <select
+          <SelectBox
             aria-label="Filter by refund status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -357,10 +379,10 @@ export default function EMD() {
                 {s}
               </option>
             ))}
-          </select>
+          </SelectBox>
 
           {isAdmin && (
-            <select
+            <SelectBox
               aria-label="Filter by responsible person"
               value={ownerFilter}
               onChange={(e) => setOwnerFilter(e.target.value)}
@@ -372,7 +394,7 @@ export default function EMD() {
                   {u.name}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           )}
         </FilterBar>
       </div>

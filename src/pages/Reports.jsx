@@ -45,6 +45,7 @@ import {
   formatCurrencyINR,
   formatDateShort,
 } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 const REPORT_TABS = [
   { id: 'tenders', label: 'Tenders & EMD', icon: FileSpreadsheet, adminOnly: true },
@@ -485,7 +486,7 @@ export default function Reports() {
           className={selectClass}
         />
 
-        <select
+        <SelectBox
           aria-label="Filter by office"
           value={office}
           onChange={(e) => setOffice(e.target.value)}
@@ -495,9 +496,9 @@ export default function Reports() {
           <option value="Mumbai">Mumbai</option>
           <option value="Gujarat">Gujarat</option>
           <option value="Other">Other</option>
-        </select>
+        </SelectBox>
 
-        <select
+        <SelectBox
           aria-label="Filter by work category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
@@ -508,9 +509,9 @@ export default function Reports() {
           <option value="Drainage">Drainage</option>
           <option value="Building">Building</option>
           <option value="Other">Other</option>
-        </select>
+        </SelectBox>
 
-        <select
+        <SelectBox
           aria-label="Filter by project"
           value={projectId}
           onChange={(e) => setProjectId(e.target.value)}
@@ -522,10 +523,10 @@ export default function Reports() {
               {p.name}
             </option>
           ))}
-        </select>
+        </SelectBox>
 
         {isAdmin && (
-          <select
+          <SelectBox
             aria-label="Filter by tender"
             value={tenderId}
             onChange={(e) => setTenderId(e.target.value)}
@@ -537,11 +538,11 @@ export default function Reports() {
                 {t.referenceNo} — {t.title}
               </option>
             ))}
-          </select>
+          </SelectBox>
         )}
 
         {isAdmin && (
-          <select
+          <SelectBox
             aria-label="Filter by employee"
             value={employeeId}
             onChange={(e) => setEmployeeId(e.target.value)}
@@ -553,11 +554,11 @@ export default function Reports() {
                 {emp.name}
               </option>
             ))}
-          </select>
+          </SelectBox>
         )}
 
         {isAdmin && (
-          <select
+          <SelectBox
             aria-label="Filter by tender status"
             value={tenderStatus}
             onChange={(e) => setTenderStatus(e.target.value)}
@@ -567,10 +568,10 @@ export default function Reports() {
             <option value="In Process">In Process</option>
             <option value="Won">Won</option>
             <option value="Lost">Lost</option>
-          </select>
+          </SelectBox>
         )}
 
-        <select
+        <SelectBox
           aria-label="Filter by project status"
           value={projectStatus}
           onChange={(e) => setProjectStatus(e.target.value)}
@@ -582,7 +583,7 @@ export default function Reports() {
               {s}
             </option>
           ))}
-        </select>
+        </SelectBox>
       </FilterBar>
 
       {/* Report Tabs (Horizontal swipe on mobile, wrapped on tablet/desktop) */}

@@ -80,54 +80,56 @@ export default function ResponsiveTable({
         })}
       </div>
 
-      {/* Desktop / Tablet Table */}
-      <div className="hidden md:block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-800/50">
-                {columns.map((col) => (
-                  <th
-                    key={col.key}
-                    className={cn(
-                      'px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300',
-                      col.headerClassName
-                    )}
-                  >
-                    {col.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {data.map((row, idx) => {
-                const key = row[rowKey] ?? idx
-                return (
-                  <tr
-                    key={key}
-                    onClick={onRowClick ? () => onRowClick(row) : undefined}
-                    className={cn(
-                      'transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40',
-                      onRowClick && 'cursor-pointer'
-                    )}
-                  >
-                    {columns.map((col) => (
-                      <td
-                        key={col.key}
-                        className={cn(
-                          'px-4 py-3.5 text-slate-800 dark:text-slate-200',
-                          col.cellClassName
-                        )}
-                      >
-                        {col.render ? col.render(row) : row[col.key] ?? '—'}
-                      </td>
-                    ))}
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+      {/* Desktop / Tablet Elevated Card-Row Table */}
+      <div className="hidden md:block overflow-x-auto pb-1">
+        <table className="w-full border-separate border-spacing-y-2.5 text-left text-sm">
+          <thead>
+            <tr>
+              {columns.map((col, colIdx) => (
+                <th
+                  key={col.key}
+                  className={cn(
+                    'px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap',
+                    colIdx === 0 && 'pl-5',
+                    colIdx === columns.length - 1 && 'pr-5',
+                    col.headerClassName
+                  )}
+                >
+                  {col.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((row, idx) => {
+              const key = row[rowKey] ?? idx
+              return (
+                <tr
+                  key={key}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  className={cn(
+                    'group transition-all duration-150',
+                    onRowClick && 'cursor-pointer'
+                  )}
+                >
+                  {columns.map((col, colIdx) => (
+                    <td
+                      key={col.key}
+                      className={cn(
+                        'bg-white px-4 py-3.5 text-slate-800 align-middle border-y border-slate-200/90 transition-colors group-hover:bg-blue-50/35 group-hover:border-blue-300/80 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-800 dark:group-hover:bg-slate-800/75 dark:group-hover:border-blue-700/60',
+                        colIdx === 0 && 'rounded-l-2xl border-l pl-5',
+                        colIdx === columns.length - 1 && 'rounded-r-2xl border-r pr-5 whitespace-nowrap',
+                        col.cellClassName
+                      )}
+                    >
+                      {col.render ? col.render(row) : row[col.key] ?? '—'}
+                    </td>
+                  ))}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   )

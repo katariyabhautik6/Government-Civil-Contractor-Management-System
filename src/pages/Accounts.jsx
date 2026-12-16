@@ -37,6 +37,7 @@ import {
   formatCurrencyINR,
   formatDateShort,
 } from '../utils/formatters.js'
+import SelectBox from '../components/common/SelectBox.jsx'
 
 export default function Accounts() {
   const { currentUser } = useAuth()
@@ -107,18 +108,21 @@ export default function Accounts() {
       key: 'billNo',
       label: 'Bill No. & Project',
       render: (row) => (
-        <div className="min-w-44">
-          <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            <span>{row.id}</span>
-            <span>•</span>
-            <span>{formatDateShort(row.billDate)}</span>
+        <div className="min-w-48 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              {row.id}
+            </span>
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+              {formatDateShort(row.billDate)}
+            </span>
             {row.isFinalBill && (
               <StatusBadge label="Final Bill" tone="orange" size="xs" />
             )}
           </div>
           <Link
             to={`/accounts/bills/${row.id}`}
-            className="mt-0.5 block font-semibold text-slate-900 hover:text-blue-600 dark:text-slate-100 dark:hover:text-blue-400"
+            className="block text-sm font-semibold text-slate-900 hover:text-blue-600 dark:text-slate-100 dark:hover:text-blue-400"
           >
             {row.billNo}
           </Link>
@@ -132,7 +136,7 @@ export default function Accounts() {
       key: 'amount',
       label: 'Bill Amount',
       render: (row) => (
-        <span className="font-semibold whitespace-nowrap">
+        <span className="text-sm font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
           {formatCurrencyINR(row.amount)}
         </span>
       ),
@@ -141,18 +145,26 @@ export default function Accounts() {
       key: 'balance',
       label: 'Received / Balance',
       render: (row) => {
-        const balance = Math.max(
-          0,
-          sanitizeMoney(row.amount) - sanitizeMoney(row.receivedAmount)
-        )
+        const amt = sanitizeMoney(row.amount)
+        const recd = sanitizeMoney(row.receivedAmount)
+        const balance = Math.max(0, amt - recd)
+        const pct = amt > 0 ? Math.min(100, Math.round((recd / amt) * 100)) : 0
         return (
-          <div className="text-xs whitespace-nowrap">
-            <p className="font-semibold text-emerald-600 dark:text-emerald-400">
-              Recv: {formatCurrencyINR(row.receivedAmount)}
-            </p>
-            <p className="font-semibold text-amber-600 dark:text-amber-400">
-              Bal: {formatCurrencyINR(balance)}
-            </p>
+          <div className="space-y-1.5 text-xs whitespace-nowrap min-w-36">
+            <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-emerald-500 transition-all"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-1 text-[11px]">
+              <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                Recv {formatCurrencyCompactINR(recd)}
+              </span>
+              <span className="rounded-md bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                Bal {formatCurrencyCompactINR(balance)}
+              </span>
+            </div>
           </div>
         )
       },
@@ -229,30 +241,42 @@ export default function Accounts() {
   const projectSummaryColumns = [
     {
       key: 'project',
-      label: 'Project & ID',
+      label: 'Project & Progress',
       render: (row) => (
-        <div className="min-w-44">
-          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            {row.project.id} • {row.project.workOrderNo}
-          </p>
-          <p className="font-semibold text-slate-900 dark:text-slate-100">
+        <div className="min-w-48 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              {row.project.id}
+            </span>
+            <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+              {row.project.workOrderNo}
+            </span>
+          </div>
+          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {row.project.name}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Financial Progress: {row.financialProgressPct}% (vs Phys: {row.physicalProgressPct}%)
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+              Fin {row.financialProgressPct}%
+            </span>
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              Phys {row.physicalProgressPct}%
+            </span>
+          </div>
         </div>
       ),
     },
     {
       key: 'contractValue',
-      label: 'Contract / Rem.',
+      label: 'Contract / Unbilled',
       render: (row) => (
-        <div className="text-xs whitespace-nowrap">
-          <p className="font-semibold">{formatCurrencyCompactINR(row.contractValue)}</p>
-          <p className="text-slate-500 dark:text-slate-400">
-            Unbilled: {formatCurrencyCompactINR(row.remainingContractValue)}
+        <div className="space-y-1 text-xs whitespace-nowrap">
+          <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            {formatCurrencyCompactINR(row.contractValue)}
           </p>
+          <span className="inline-flex rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            Unbilled {formatCurrencyCompactINR(row.remainingContractValue)}
+          </span>
         </div>
       ),
     },
@@ -260,13 +284,13 @@ export default function Accounts() {
       key: 'billedAmount',
       label: 'Billed / Collected',
       render: (row) => (
-        <div className="text-xs whitespace-nowrap">
-          <p className="font-semibold text-blue-600 dark:text-blue-400">
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] whitespace-nowrap">
+          <span className="rounded-md bg-blue-50 px-2 py-1 font-semibold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
             Billed ({row.billCount}): {formatCurrencyCompactINR(row.billedAmount)}
-          </p>
-          <p className="font-semibold text-emerald-600 dark:text-emerald-400">
-            Collected: {formatCurrencyCompactINR(row.collectedAmount)}
-          </p>
+          </span>
+          <span className="rounded-md bg-emerald-50 px-2 py-1 font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+            Recv: {formatCurrencyCompactINR(row.collectedAmount)}
+          </span>
         </div>
       ),
     },
@@ -459,7 +483,7 @@ export default function Accounts() {
               )
             }
           >
-            <select
+            <SelectBox
               aria-label="Filter by project"
               value={projectFilter}
               onChange={(e) => setProjectFilter(e.target.value)}
@@ -471,9 +495,9 @@ export default function Accounts() {
                   {p.name}
                 </option>
               ))}
-            </select>
+            </SelectBox>
 
-            <select
+            <SelectBox
               aria-label="Filter by bill status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -483,7 +507,7 @@ export default function Accounts() {
               <option value="Pending">Pending</option>
               <option value="Partial">Partial</option>
               <option value="Received">Received</option>
-            </select>
+            </SelectBox>
 
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <span>From</span>

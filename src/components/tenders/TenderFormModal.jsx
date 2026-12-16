@@ -7,6 +7,7 @@ import {
   validateTenderInput,
 } from '../../services/tenderWorkflow.js'
 import FormModal from '../modals/FormModal.jsx'
+import SelectBox from '../common/SelectBox.jsx'
 
 const EMPTY_FORM = {
   title: '',
@@ -208,7 +209,7 @@ export default function TenderFormModal({
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <label className={labelClass}>Work Category</label>
-            <select
+            <SelectBox
               value={form.category}
               onChange={(e) => setField('category', e.target.value)}
               className={inputClass}
@@ -217,12 +218,12 @@ export default function TenderFormModal({
               <option value="Drainage">Drainage</option>
               <option value="Building">Building</option>
               <option value="Other">Other</option>
-            </select>
+            </SelectBox>
           </div>
 
           <div>
             <label className={labelClass}>Office / Region</label>
-            <select
+            <SelectBox
               value={form.office}
               onChange={(e) => setField('office', e.target.value)}
               className={inputClass}
@@ -230,7 +231,7 @@ export default function TenderFormModal({
               <option value="Mumbai">Mumbai</option>
               <option value="Gujarat">Gujarat</option>
               <option value="Other">Other</option>
-            </select>
+            </SelectBox>
           </div>
 
           <div>
@@ -317,7 +318,7 @@ export default function TenderFormModal({
             <label className={labelClass}>
               Assigned Tender Person {initialTender && isAdmin ? '' : '*'}
             </label>
-            <select
+            <SelectBox
               value={form.assignedTo}
               disabled={!isAdmin}
               onChange={(e) => setField('assignedTo', e.target.value)}
@@ -333,7 +334,7 @@ export default function TenderFormModal({
                   {person.name} ({person.office})
                 </option>
               ))}
-            </select>
+            </SelectBox>
             {errors.assignedTo && (
               <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                 {errors.assignedTo}
@@ -377,7 +378,7 @@ export default function TenderFormModal({
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Bid Stage</label>
-            <select
+            <SelectBox
               value={form.bidStage}
               onChange={(e) => setField('bidStage', e.target.value)}
               className={inputClass}
@@ -387,12 +388,12 @@ export default function TenderFormModal({
                   {stage}
                 </option>
               ))}
-            </select>
+            </SelectBox>
           </div>
 
           <div>
             <label className={labelClass}>Tender Outcome</label>
-            <select
+            <SelectBox
               value={form.outcome}
               onChange={(e) => setField('outcome', e.target.value)}
               className={inputClass}
@@ -402,7 +403,7 @@ export default function TenderFormModal({
                   {outcome}
                 </option>
               ))}
-            </select>
+            </SelectBox>
             {errors.outcome && (
               <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                 {errors.outcome}
